@@ -1,65 +1,58 @@
-# coding=utf-8  
-#!/usr/bin/env python3  
-  
-from colorama import Fore, Back, Style  
-from os import path  
-import re  
-import random  
-from requests import get  
-from sys import exit  
-          
-def print_success(message, *argv):  
-    print(Fore.GREEN + "[ OK ] " + Style.RESET_ALL + Style.BRIGHT, end="")  
-    print(message, end=" ")  
-    for arg in argv:  
-        print(arg, end=" ")  
-    print("")  
-  
-def print_error(message, *argv):  
-    print(Fore.RED + "[ ERR ] " + Style.RESET_ALL + Style.BRIGHT, end="")  
-    print(message, end=" ")  
-    for arg in argv:  
-        print(arg, end=" ")  
-    print("")  
-  
-def print_status(message, *argv):  
-    print(Fore.BLUE + "[ * ] " + Style.RESET_ALL + Style.BRIGHT, end="")  
-    print(message, end=" ")  
-    for arg in argv:  
-        print(arg, end=" ")  
-    print("")  
-  
-def ask_question(message, *argv):  
-    message = Fore.BLUE + "[ ? ] " + Style.RESET_ALL + Style.BRIGHT + message  
-    for arg in argv:  
-        message = message + " " + arg  
-    print(message, end="")  
-    ret = input(": ")  
-    return ret  
-  
-def parse_proxy_file(fpath):  
-    if (path.exists(fpath) == False):  
-        print("")  
-        print_error("Proxy file not found! (Are you entering the wrong path?)")  
-        print_error("Program exits!")  
-        exit(0)  
-      
-    proxies = []  
-    with open(fpath, "r") as proxy_file:  
-        for line in proxy_file.readlines():  
-            line = line.replace(" ", "")  
-            line = line.replace("\\r", "")  
-            line = line.replace("\\n", "")  
-              
-            if (line ==  ""):  
-                continue  
-              
-            proxies.append(line)  
-      
-    if (len(proxies) > 50):  
-        proxies = random.choices(proxies, 50)  
-          
-    print("")  
-    print_success(str(len(proxies)) + " Number of proxies found!")  
-  
+﻿# coding=utf-8
+#!/usr/bin/env python3
+
+from __future__ import annotations
+
+from pathlib import Path
+import random
+
+from colorama import Fore, Back, Style
+
+
+def print_success(message: str, *argv: str) -> None:
+    print(Fore.GREEN + "[ OK ] " + Style.RESET_ALL + Style.BRIGHT, end="")
+    print(message, end=" ")
+    for arg in argv:
+        print(arg, end=" ")
+    print("")
+
+
+def print_error(message: str, *argv: str) -> None:
+    print(Fore.RED + "[ ERR ] " + Style.RESET_ALL + Style.BRIGHT, end="")
+    print(message, end=" ")
+    for arg in argv:
+        print(arg, end=" ")
+    print("")
+
+
+def print_status(message: str, *argv: str) -> None:
+    print(Fore.BLUE + "[ * ] " + Style.RESET_ALL + Style.BRIGHT, end="")
+    print(message, end=" ")
+    for arg in argv:
+        print(arg, end=" ")
+    print("")
+
+
+def ask_question(message: str, *argv: str) -> str:
+    prompt = Fore.BLUE + "[ ? ] " + Style.RESET_ALL + Style.BRIGHT + message
+    for arg in argv:
+        prompt += " " + arg
+    print(prompt, end="")
+    return input(": ")
+
+
+def parse_proxy_file(fpath: str) -> list[str]:
+    proxy_file = Path(fpath)
+    if not proxy_file.exists():
+        print("")
+        print_error("Proxy file not found! (Are you entering the wrong path?)")
+        print_error("Program exits!")
+        exit(1)
+
+    proxies = [line.strip() for line in proxy_file.read_text(encoding="utf-8").splitlines() if line.strip()]
+    if len(proxies) > 50:
+        proxies = random.sample(proxies, 50)
+
+    print("")
+    print_success(f"{len(proxies)} Number of proxies found!")
     return proxies
