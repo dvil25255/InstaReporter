@@ -6,7 +6,8 @@ from __future__ import annotations
 import random
 import time
 
-from requests import RequestException, Session
+from requests import Session
+from requests.exceptions import RequestException
 
 from libs.user_agents import get_user_agent
 from libs.utils import print_error
